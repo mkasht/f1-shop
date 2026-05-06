@@ -1,48 +1,82 @@
 @extends('layouts.app')
 
+@section('title', 'Главная')
+
 @section('content')
-<!-- Карусель -->
-@if($array->count() > 0)
-<div class="container-fluid p-0">
-    <div id="carouselExampleDark" class="carousel carousel-dark slide" data-bs-ride="carousel">
-        <div class="carousel-inner">
-            @foreach($array as $index => $item)
-                <div class="carousel-item {{ $index === 0 ? 'active' : '' }}" data-bs-interval="5000">
-                    <img src="{{ $item->image }}" class="d-block w-100" alt="{{ $item->name }}">
-                    <div class="carousel-caption d-none d-md-block">
-                        <h2>F1 STORE</h2>
-                    </div>
-                </div>
-            @endforeach
+<!-- HERO Секция со слайдером (НА ВСЮ ШИРИНУ) -->
+<div class="hero-slider">
+    <div class="hero-slide active" style="background-image: url('{{ asset('assets/img/sliders/slider1.jpg') }}');">
+        <div class="hero-overlay"></div>
+        <div class="hero-content-wrapper">
+            <h1>Добро пожаловать в RB CINEMA</h1>
+            <p>Лучшие фильмы и комфортные залы ждут вас!</p>
+            <div class="hero-buttons">
+                <a href="{{ route('catalog') }}" class="btn-hero btn-hero-primary">Смотреть фильмы</a>
+            </div>
         </div>
-        @if($array->count() > 1)
-            <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleDark" data-bs-slide="prev">
-                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                <span class="visually-hidden">Previous</span>
-            </button>
-            <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleDark" data-bs-slide="next">
-                <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                <span class="visually-hidden">Next</span>
-            </button>
+    </div>
+    
+    @for($i = 2; $i <= 8; $i++)
+    <div class="hero-slide" style="background-image: url('{{ asset('assets/img/sliders/slider' . $i . '.jpg') }}');">
+        <div class="hero-overlay"></div>
+        <div class="hero-content-wrapper">
+            <h1>RB CINEMA</h1>
+            <p>Лучшие фильмы и комфортные залы ждут вас!</p>
+            <div class="hero-buttons">
+                <a href="{{ route('catalog') }}" class="btn-hero btn-hero-primary">Смотреть фильмы</a>
+            </div>
+        </div>
+    </div>
+    @endfor
+    
+    <!-- Стрелки -->
+    <button class="slider-arrow prev" onclick="changeSlide(-1)">❮</button>
+    <button class="slider-arrow next" onclick="changeSlide(1)">❯</button>
+</div>
+
+<!-- Секция с фильмами -->
+<div class="section">
+    <div class="container">
+        <h2 class="section-title" style="margin-top: 30px; margin-bottom: 30px;">Сейчас в кино</h2>
+        
+        @if($array->count() > 0)
+            <div class="movies-grid">
+                @foreach($array as $movie)
+                    <!-- Вся карточка - это ссылка -->
+                    <a href="{{ route('cart', $movie->id) }}" class="movie-card-link">
+                        <div class="movie-card">
+                            <div class="movie-card-poster">
+                                <img src="{{ asset($movie->image) }}" alt="{{ $movie->name }}">
+                            </div>
+                            <div class="movie-card-info">
+                                <h3 class="movie-card-title">{{ $movie->name }}</h3>
+                                <p class="movie-card-genre">
+                                    @if($movie->genres->isNotEmpty())
+                                        {{ $movie->genres->pluck('name')->join(', ') }}
+                                    @endif
+                                </p>
+                            </div>
+                        </div>
+                    </a>
+                @endforeach
+            </div>
         @endif
     </div>
 </div>
-@endif
 
-<!-- Секция О нас -->
-<section class="about-section">
-    <div class="container">
-        <h2>О НАС</h2>
-        <p>
-            <strong>F1 STORE</strong> - бренд, создающий стильную одежду для истинных фанатов автоспорта. 
-            В нашем ассортименте представлены эксклюзивные футболки и кофты, вдохновленные эстетикой 
-            «Формулы-1» и скоростью.
-        </p>
-        <p>
-            Мы стремимся предоставлять товары высочайшего качества, используя только премиальные материалы 
-            для комфортной повседневной носки. Наша команда дизайнеров тщательно прорабатывает каждый 
-            принт и лекало, чтобы вы могли выразить свою страсть к гонкам через современный и качественный мерч.
-        </p>
-    </div>
-</section>
+<script>
+let currentSlide = 0;
+const slides = document.querySelectorAll('.hero-slide');
+const totalSlides = slides.length;
+
+function changeSlide(direction) {
+    slides[currentSlide].classList.remove('active');
+    currentSlide = (currentSlide + direction + totalSlides) % totalSlides;
+    slides[currentSlide].classList.add('active');
+}
+
+setInterval(() => {
+    changeSlide(1);
+}, 5000);
+</script>
 @endsection

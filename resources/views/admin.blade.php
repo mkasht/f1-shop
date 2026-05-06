@@ -1,224 +1,266 @@
 @extends('layouts.app')
 
+@section('title', 'Админ-панель')
+
 @section('content')
-<div class="admin-section">
-    <div class="container">
-        <h1 class="text-center mb-5">АДМИН ПАНЕЛЬ</h1>
-
-        <!-- Управление категориями -->
-        <div class="row mb-5">
-            <div class="col-md-6">
-                <div class="card">
-                    <div class="card-header bg-primary text-white">
-                        <h5 class="mb-0">Добавление категории</h5>
-                    </div>
-                    <div class="card-body">
-                        <form method="post" action="{{ route('addCategory') }}">
-                            @csrf
-                            <div class="mb-3">
-                                <label for="nameCategory" class="form-label">Название категории</label>
-                                <input type="text" class="form-control" id="nameCategory" name="nameCategory" required>
-                            </div>
-                            <button type="submit" class="btn btn-primary w-100">Добавить</button>
-                            @if(session('messageAddCategory'))
-                                <p class="text-success mt-2">{{ session('messageAddCategory') }}</p>
-                            @endif
-                        </form>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-6">
-                <div class="card">
-                    <div class="card-header bg-danger text-white">
-                        <h5 class="mb-0">Удаление категории</h5>
-                    </div>
-                    <div class="card-body">
-                        <form method="post" action="{{ route('dellCategory') }}">
+<div class="admin-panel">
+    <h1 class="admin-title">Админ-панель</h1>
+    
+    <!-- Жанры -->
+    <div class="admin-section">
+        <h2 class="admin-section-title">Жанры</h2>
+        
+        <form action="{{ route('admin.genre.add') }}" method="POST" class="admin-form-inline">
+            @csrf
+            <input type="text" name="nameCategory" placeholder="Название жанра" class="form-input" required>
+            <button type="submit" class="btn btn-primary">Добавить жанр</button>
+        </form>
+        
+        @if($categories->count() > 0)
+            <ul class="admin-list">
+                @foreach($categories as $genre)
+                    <li class="admin-list-item">
+                        <span>{{ $genre->name }}</span>
+                        <form action="{{ route('admin.genre.delete', $genre->id) }}" method="POST" style="display:inline;">
                             @csrf
                             @method('DELETE')
-                            <div class="mb-3">
-                                <label for="category_id" class="form-label">Выберите категорию</label>
-                                <select class="form-select" name="category_id" required>
-                                    @foreach($categories as $a)
-                                        <option value="{{ $a->category_id }}">{{ $a->name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <button type="submit" class="btn btn-danger w-100">Удалить</button>
-                            @if(session('messageDellCategory'))
-                                <p class="text-danger mt-2">{{ session('messageDellCategory') }}</p>
-                            @endif
-</form>
-                    </div>
+                            <button type="submit" class="btn-delete" onclick="return confirm('Удалить жанр?')">×</button>
+                        </form>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+    </div>
+    
+    <!-- Добавить фильм -->
+    <div class="admin-section">
+        <h2 class="admin-section-title">Добавить фильм</h2>
+        
+        <form action="{{ route('admin.movie.add') }}" method="POST" enctype="multipart/form-data" class="admin-form">
+            @csrf
+            
+            <div class="form-group">
+                <label class="form-label">Название фильма</label>
+                <input type="text" name="name" class="form-input" placeholder="Название фильма" required>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Описание</label>
+                <textarea name="description" class="form-input" rows="4" placeholder="Описание"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Выберите жанр</label>
+                <select name="category_id" class="form-input" required>
+                    <option value="">Выберите жанр</option>
+                    @foreach($categories as $genre)
+                        <option value="{{ $genre->id }}">{{ $genre->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Длительность (мин)</label>
+                    <input type="number" name="duration" class="form-input" placeholder="Длительность">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Год</label>
+                    <input type="number" name="year" class="form-input" placeholder="Год">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Рейтинг</label>
+                    <input type="number" step="0.1" name="rating" class="form-input" placeholder="Рейтинг">
                 </div>
             </div>
-        </div>
-
-        <!-- Управление товарами -->
-        <h2 class="text-center mb-4">УПРАВЛЕНИЕ ТОВАРАМИ</h2>
-
-        <!-- Добавление товара -->
-        <div class="card mb-4">
-            <div class="card-header bg-success text-white">
-                <h5 class="mb-0">Добавить новый товар</h5>
+            
+            <div class="form-group">
+                <label class="form-label">Постер</label>
+                <input type="file" name="image" class="form-input" accept="image/*" required>
             </div>
-            <div class="card-body">
-                <form method="POST" action="{{ route('addProduct') }}" enctype="multipart/form-data">
-                    @csrf
-                    <div class="row">
-                        <div class="col-md-4 mb-3">
-                            <label for="name" class="form-label">Название товара</label>
-                            <input type="text" class="form-control" id="name" name="name" required>
-                        </div>
-                        <div class="col-md-4 mb-3">
-                            <label for="cost" class="form-label">Цена (₽)</label>
-                            <input type="number" class="form-control" id="cost" name="cost" required>
-                        </div>
-                        <div class="col-md-4 mb-3">
-                            <label for="category_id" class="form-label">Категория</label>
-                            <select class="form-select" id="category_id" name="category_id" required>
-                                @foreach($categories as $a)
-                                    <option value="{{ $a->category_id }}">{{ $a->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label for="image" class="form-label">Изображение</label>
-                            <input type="file" class="form-control" id="image" name="image" accept="image/*" required>
-                        </div>
-                        <div class="col-md-6 d-flex align-items-end">
-                            <button type="submit" class="btn btn-success w-100">Добавить товар</button>
-                        </div>
-                    </div>
-                    @if(session('messageAddProduct'))
-                        <p class="text-success mt-2">{{ session('messageAddProduct') }}</p>
-                    @endif
-                </form>
-            </div>
-        </div>
-
-        <!-- Список товаров -->
-        <div class="card">
-            <div class="card-header bg-dark text-white">
-                <h5 class="mb-0">Список товаров</h5>
-            </div>
-            <div class="card-body">
-                <div class="table-responsive">
-                    <table class="table table-striped table-hover">
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Изображение</th>
-                                <th>Название</th>
-                                <th>Цена</th>
-                                <th>Категория</th>
-                                <th>Действия</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach($products as $product)
-                                <tr id="product-row-{{ $product->id_products }}">
-                                    <td>{{ $product->id_products }}</td>
-                                    <td>
-                                        <img src="{{ $product->image }}" alt="{{ $product->name }}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 4px;">
-                                    </td>
-                                    <td>{{ $product->name }}</td>
-                                    <td>{{ $product->cost }} ₽</td>
-                                    <td>
-                                        @foreach($categories as $cat)
-                                            @if($cat->category_id == $product->category_id)
-                                                {{ $cat->name }}
-                                            @endif
-                                        @endforeach
-                                    </td>
-                                    <td>
-                                        <div class="btn-group" role="group">
-                                            <button type="button" class="btn btn-sm btn-primary" onclick="showEditForm({{ $product->id_products }})">
-                                                <i class="bi bi-pencil"></i> Редактировать
-                                            </button>
-                                            <form action="{{ route('deleteProduct', $product->id_products) }}" method="POST" style="display: inline;">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Удалить товар?')">
-                                                    <i class="bi bi-trash"></i> Удалить
-                                                </button>
-                                            </form>
-                                        </div>
-                                    </td>
-                                </tr>
-                                
-                                <!-- Скрытая строка с формой редактирования -->
-                                <tr id="edit-row-{{ $product->id_products }}" style="display: none;">
-                                    <td colspan="6" class="bg-light">
-                                        <div class="p-3">
-                                            <h6 class="text-primary mb-3">Редактирование товара #{{ $product->id_products }}</h6>
-                                            <form action="{{ route('updateProduct', $product->id_products) }}" method="POST" enctype="multipart/form-data">
-                                                @csrf
-                                                @method('PUT')
-                                                <div class="row">
-                                                    <div class="col-md-3 mb-3">
-                                                        <label for="edit_name_{{ $product->id_products }}" class="form-label">Название</label>
-                                                        <input type="text" class="form-control" id="edit_name_{{ $product->id_products }}" name="name" value="{{ $product->name }}" required>
-                                                    </div>
-                                                    <div class="col-md-2 mb-3">
-                                                        <label for="edit_cost_{{ $product->id_products }}" class="form-label">Цена</label>
-                                                        <input type="number" class="form-control" id="edit_cost_{{ $product->id_products }}" name="cost" value="{{ $product->cost }}" required>
-                                                    </div>
-                                                    <div class="col-md-3 mb-3">
-                                                        <label for="edit_category_{{ $product->id_products }}" class="form-label">Категория</label>
-                                                        <select class="form-select" id="edit_category_{{ $product->id_products }}" name="category_id" required>
-                                                            @foreach($categories as $cat)
-                                                                <option value="{{ $cat->category_id }}" {{ $cat->category_id == $product->category_id ? 'selected' : '' }}>
-                                                                    {{ $cat->name }}
-                                                                </option>
-                                                            @endforeach
-                                                        </select>
-                                                    </div>
-                                                    <div class="col-md-2 mb-3">
-                                                        <label for="edit_image_{{ $product->id_products }}" class="form-label">Изображение</label>
-                                                        <input type="file" class="form-control" id="edit_image_{{ $product->id_products }}" name="image" accept="image/*">
-                                                        <small class="text-muted">Оставьте пустым, чтобы не менять</small>
-                                                    </div>
-                                                    <div class="col-md-2 d-flex align-items-end gap-2">
-                                                        <button type="submit" class="btn btn-success btn-sm w-100">Сохранить</button>
-                                                        <button type="button" class="btn btn-secondary btn-sm w-100" onclick="hideEditForm({{ $product->id_products }})">Отмена</button>
-                                                    </div>
-                                                </div>
-                                            </form>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+            
+            <button type="submit" class="btn btn-primary btn-large">Добавить фильм</button>
+        </form>
+    </div>
+    
+    <!-- Список фильмов с удалением -->
+    @if($products->count() > 0)
+    <div class="admin-section">
+        <h2 class="admin-section-title">Фильмы</h2>
+        <div class="admin-table-wrapper">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Название</th>
+                        <th>Жанр</th>
+                        <th>Год</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($products as $movie)
+                    <tr>
+                        <td>{{ $movie->title }}</td>
+                        <td>{{ $movie->genres->pluck('name')->join(', ') }}</td>
+                        <td>{{ $movie->year }}</td>
+                        <td>
+                            <form action="{{ route('admin.movie.delete', $movie->id) }}" method="POST" style="display:inline;">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-danger btn-small" onclick="return confirm('Удалить фильм?')">Удалить</button>
+                            </form>
+                        </td>
+                    </tr>
+                    @endforeach
+                </tbody>
+            </table>
         </div>
     </div>
-</div>
-
-<script>
-function showEditForm(id) {
-    // Скрываем все формы редактирования
-    document.querySelectorAll('[id^="edit-row-"]').forEach(function(row) {
-        row.style.display = 'none';
-    });
+    @endif
     
-    // Показываем форму для текущего товара
-    var editRow = document.getElementById('edit-row-' + id);
-    if (editRow) {
-        editRow.style.display = 'table-row';
-    }
-}
-
-function hideEditForm(id) {
-    var editRow = document.getElementById('edit-row-' + id);
-    if (editRow) {
-        editRow.style.display = 'none';
-    }
-}
-</script>
+    <!-- Добавить зал -->
+    <div class="admin-section">
+        <h2 class="admin-section-title">Добавить зал</h2>
+        
+        <form action="{{ route('admin.hall.add') }}" method="POST" class="admin-form">
+            @csrf
+            
+            <div class="form-group">
+                <label class="form-label">Название зала</label>
+                <input type="text" name="hall_name" class="form-input" placeholder="Название зала" required>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Количество рядов</label>
+                    <input type="number" name="rows" class="form-input" placeholder="Рядов" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Мест в ряду</label>
+                    <input type="number" name="seats_per_row" class="form-input" placeholder="Мест в ряду" required>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-large">Создать зал</button>
+        </form>
+    </div>
+    
+    <!-- Список залов с удалением -->
+    @if($halls->count() > 0)
+    <div class="admin-section">
+        <h2 class="admin-section-title">Залы</h2>
+        <div class="admin-table-wrapper">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Название</th>
+                        <th>Рядов</th>
+                        <th>Мест</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($halls as $hall)
+                    <tr>
+                        <td>{{ $hall->name }}</td>
+                        <td>{{ $hall->rows }}</td>
+                        <td>{{ $hall->seats_per_row }}</td>
+                        <td>
+                            <form action="{{ route('admin.hall.delete', $hall->id) }}" method="POST" style="display:inline;">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-danger btn-small" onclick="return confirm('Удалить зал?')">Удалить</button>
+                            </form>
+                        </td>
+                    </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </div>
+    @endif
+    
+    <!-- Добавить сеанс -->
+    <div class="admin-section">
+        <h2 class="admin-section-title">Добавить сеанс</h2>
+        
+        <form action="{{ route('admin.session.add') }}" method="POST" class="admin-form">
+            @csrf
+            
+            <div class="form-group">
+                <label class="form-label">Фильм</label>
+                <select name="movie_id" class="form-input" required>
+                    <option value="">Выберите фильм</option>
+                    @foreach($products as $movie)
+                        <option value="{{ $movie->id }}">{{ $movie->title }}</option>
+                    @endforeach
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Зал</label>
+                <select name="hall_id" class="form-input" required>
+                    <option value="">Выберите зал</option>
+                    @foreach($halls as $hall)
+                        <option value="{{ $hall->id }}">{{ $hall->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Дата и время</label>
+                    <input type="datetime-local" name="start_time" class="form-input" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Цена (₽)</label>
+                    <input type="number" name="price" class="form-input" placeholder="Цена" required>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-large">Добавить сеанс</button>
+        </form>
+    </div>
+    
+    <!-- Список сеансов с удалением -->
+    @if($sessions->count() > 0)
+    <div class="admin-section">
+        <h2 class="admin-section-title">Сеансы</h2>
+        <div class="admin-table-wrapper">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Фильм</th>
+                        <th>Зал</th>
+                        <th>Время</th>
+                        <th>Цена</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($sessions as $session)
+                    <tr>
+                        <td>{{ $session->movie->title }}</td>
+                        <td>{{ $session->hall->name }}</td>
+                        <td>{{ $session->start_time->format('d.m.Y H:i') }}</td>
+                        <td>{{ number_format($session->price, 0, '.', ' ') }} ₽</td>
+                        <td>
+                            <form action="{{ route('admin.session.delete', $session->id) }}" method="POST" style="display:inline;">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-danger btn-small" onclick="return confirm('Удалить сеанс?')">Удалить</button>
+                            </form>
+                        </td>
+                    </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </div>
+    @endif
+</div>
 @endsection

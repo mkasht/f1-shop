@@ -1,42 +1,23 @@
 @extends('layouts.app')
-
+@section('title', 'Бронь успешна')
 @section('content')
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-md-7">
-            <div class="card shadow-sm text-center">
-                <div class="card-body py-5">
-                    @if($order->status === 'paid')
-                        <div style="font-size: 4rem;">✅</div>
-                        <h3 class="mt-3 fw-bold">Оплата прошла успешно!</h3>
-                        <p class="text-muted">Заказ №{{ $order->id }} принят. Спасибо за покупку!</p>
-                    @else
-                        <div style="font-size: 4rem;">⏳</div>
-                        <h3 class="mt-3 fw-bold">Заказ оформлен</h3>
-                        <p class="text-muted">Заказ №{{ $order->id }}. Ожидаем подтверждение оплаты.</p>
-                    @endif
-
-                    <div class="border rounded p-3 mt-4 text-start">
-                        <h6 class="fw-bold mb-3">Состав заказа:</h6>
-                        @foreach($items as $item)
-                        <div class="d-flex justify-content-between mb-1 small">
-                            <span>{{ $item->name }} × {{ $item->quantity }}</span>
-                            <span>{{ number_format($item->price * $item->quantity, 0, '', ' ') }} ₽</span>
-                        </div>
-                        @endforeach
-                        <hr>
-                        <div class="d-flex justify-content-between fw-bold">
-                            <span>Итого:</span>
-                            <span>{{ number_format($order->total, 0, '', ' ') }} ₽</span>
-                        </div>
-                    </div>
-
-                    <a href="{{ route('catalog') }}" class="btn btn-primary mt-4">
-                        Продолжить покупки
-                    </a>
-                </div>
-            </div>
+    <div style="text-align: center; padding: 40px 20px; background: #fff; border: 1px solid #ddd; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: #4caf50; margin-bottom: 20px;">✅ Бронь успешно создана!</h2>
+        
+        <div style="text-align: left; margin-bottom: 20px; line-height: 1.8;">
+            <p><strong>Номер брони:</strong> #{{ $booking->id }}</p>
+            <p><strong>Фильм:</strong> {{ $booking->session->movie->title }}</p>
+            <p><strong>Зал:</strong> {{ $booking->session->hall->name }}</p>
+            <p><strong>Время:</strong> {{ $booking->session->start_time->format('d.m.Y H:i') }}</p>
+            <p><strong>Места:</strong> 
+                @foreach($booking->seats as $seat)
+                    {{ $seat->row }} ряд, {{ $seat->number }} место{{ !$loop->last ? ', ' : '' }}
+                @endforeach
+            </p>
+            <p><strong>Итого:</strong> {{ $booking->total_price }} ₽</p>
+            <p><strong>Статус:</strong> Ожидает оплаты</p>
         </div>
+
+        <a href="{{ route('index') }}" class="btn">На главную</a>
     </div>
-</div>
 @endsection

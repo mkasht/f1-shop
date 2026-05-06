@@ -1,99 +1,68 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="ru">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ config('app.name', 'F1 STORE') }}</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>@yield('title', 'RB CINEMA')</title>
     <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}">
 </head>
 <body>
-    <div id="app">
-        <nav class="navbar navbar-expand-md navbar-dark">
-            <div class="container">
-                <a class="navbar-brand" href="{{ url('/') }}">
-                    F1 <span>STORE</span>
+    <!-- Навигация -->
+    <nav class="navbar">
+        <div class="container navbar-content">
+            <div class="navbar-logo">
+                <a href="{{ route('index') }}">
+                    <img src="{{ asset('assets/img/logo.png') }}" alt="RB CINEMA">
                 </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-
-                <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                    <ul class="navbar-nav me-auto">
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ route('catalog') }}">КАТАЛОГ</a>
-                        </li>
-                        @auth
-                            @if(Auth::user()->role_id == 2)
-                                <li class="nav-item">
-                                    <a class="nav-link" href="{{ route('admin') }}">АДМИН ПАНЕЛЬ</a>
-                                </li>
-                            @endif
-                        @endauth
-                    </ul>
-
-                    <ul class="navbar-nav ms-auto align-items-center">
-                        {{-- Корзина --}}
-                        @php $cartCount = collect(session()->get('cart', []))->sum('quantity'); @endphp
-                        <li class="nav-item me-2">
-                            <a class="nav-link position-relative" href="{{ route('basket.index') }}">
-                                🛒
-                                @if($cartCount > 0)
-                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
-                                          style="font-size: 0.65rem;">
-                                        {{ $cartCount }}
-                                    </span>
-                                @endif
-                            </a>
-                        </li>
-
-                        @guest
-                            @if(Route::has('login'))
-                                <li class="nav-item">
-                                    <a class="nav-link" href="{{ route('login') }}">АВТОРИЗАЦИЯ</a>
-                                </li>
-                            @endif
-                            @if(Route::has('register'))
-                                <li class="nav-item">
-                                    <a class="nav-link" href="{{ route('register') }}">РЕГИСТРАЦИЯ</a>
-                                </li>
-                            @endif
-                        @else
-                            <li class="nav-item dropdown">
-                                <a id="navbarDropdown" class="nav-link dropdown-toggle" href="#" role="button"
-                                   data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
-                                    {{ Auth::user()->name }}
-                                </a>
-                                <div class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
-                                    <a class="dropdown-item" href="{{ route('profile') }}">👤 Профиль</a>
-                                    <div class="dropdown-divider"></div>
-                                    <a class="dropdown-item" href="{{ route('logout') }}"
-                                       onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                                        {{ __('Logout') }}
-                                    </a>
-                                    <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
-                                        @csrf
-                                    </form>
-                                </div>
-                            </li>
-                        @endguest
-                    </ul>
-                </div>
             </div>
-        </nav>
+            
+            <<ul class="navbar-menu">
+                <li><a href="{{ route('index') }}">Главная</a></li>
+                <li><a href="{{ route('catalog') }}">Фильмы</a></li>
+                <li><a href="{{ route('about') }}">О нас</a></li>
+                @auth
+                    @if(Auth::user()->role === 'admin')
+                        <li><a href="{{ route('admin.index') }}">Админ-панель</a></li>
+                    @endif
+                @endauth
+            </ul>
+            
+            <div class="navbar-auth">
+                @auth
+                    <a href="{{ route('profile') }}">Личный кабинет</a>
+                    <form action="{{ route('logout') }}" method="POST" style="display:inline;">
+                        @csrf
+                        <button style = "border-radius: 25px;" type="submit">Выйти</button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}" class="btn-login">Войти</a>
+                    <a href="{{ route('register') }}" class="btn-register">Регистрация</a>
+                @endauth
+            </div>
+        </div>
+    </nav>
 
-        <main>
+    <!-- Основной контент -->
+    <main>
+        <div class="container">
+            @if(session('success'))
+                <div class="alert alert-success">{{ session('success') }}</div>
+            @endif
+            
+            @if(session('error'))
+                <div class="alert alert-error">{{ session('error') }}</div>
+            @endif
+            
             @yield('content')
-        </main>
+        </div>
+    </main>
 
-        <footer>
-            <div class="container">
-                <p>&copy; {{ date('Y') }} F1 STORE. All rights reserved.</p>
-            </div>
-        </footer>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Футер -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; {{ date('Y') }} RB CINEMA. Все права защищены.</p>
+        </div>
+    </footer>
 </body>
 </html>

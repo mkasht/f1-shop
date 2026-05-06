@@ -1,73 +1,53 @@
 @extends('layouts.app')
 
+@section('title', 'Каталог фильмов')
+
 @section('content')
-<div class="container mb-3">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card filter-card border-0 shadow-sm rounded-3">
-                <div class="card-header text-white py-2 text-center">
-                    <h3 class="mb-0 fs-5 fw-bold">🛒 Фильтр</h3>
-                </div>
-                <div class="card-body py-3 px-3">
-                    <form method="get" action="{{ route('catalog') }}" class="row g-3">
-                        <div class="col-md-4">
-                            <label for="filtr" class="form-label fw-bold small">Упорядочить</label>
-                            <select class="form-select form-select-sm" id="filtr" name="filtr">
-                                <option value="nameFiltr">По наименованию</option>
-                                <option value="costFiltr">По цене</option>
-                            </select>
-                        </div>
-                        <div class="col-md-4">
-                            <label for="category_id" class="form-label fw-bold small">Категории</label>
-                            <select class="form-select form-select-sm" id="category_id" name="category_id">
-                                <option value="all">Все категории</option>
-                                @foreach($categories as $a)
-                                    <option value="{{ $a->category_id }}">{{ $a->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="col-md-4 d-flex align-items-end">
-                            <button type="submit" class="btn btn-primary w-100">
-                                <i class="bi bi-filter me-2"></i>Применить
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
+<h1 style="margin-bottom: 1.5rem; ">Все фильмы</h1>
 
-    @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
-            {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    @endif
+<!-- Фильтры -->
+<div style="background: rgba(58, 58, 58, 0.1); padding: 1.5rem; border-radius: 10px; margin-bottom: 2rem;">
+    <form method="GET" action="{{ route('catalog') }}" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+        <select name="category_id" style="padding: 0.75rem; border-radius: 5px; border: none; flex: 1; min-width: 200px;background: #d6d6d6;">
+            <option value="all">Все жанры</option>
+            @foreach($categories as $category)
+                <option value="{{ $category->id }}" {{ request('category_id') == $category->id ? 'selected' : '' }}>
+                    {{ $category->name }}
+                </option>
+            @endforeach
+        </select>
+        
+        <select name="filtr" style="padding: 0.75rem; border-radius: 5px; border: none; flex: 1; min-width: 200px; background: #d6d6d6;">
+            <option value="">Сортировка</option>
+            <option value="nameFiltr" {{ request('filtr') == 'nameFiltr' ? 'selected' : '' }}>По названию</option>
+            <option value="costFiltr" {{ request('filtr') == 'costFiltr' ? 'selected' : '' }}>По рейтингу</option>
+        </select>
+        
+        <button type="submit" class="btn btn-primary">Применить</button>
+    </form>
+</div>
 
-    <!-- Товары -->
-    <div class="row justify-content-center mt-4">
-        @foreach($array as $a)
-            <div class="col-md-4 col-lg-3 mb-4">
-                <div class="card h-100 shadow-sm">
-                    <img src="{{ $a->image }}" class="card-img-top" alt="{{ $a->name }}" style="height: 200px; object-fit: cover;">
-                    <div class="card-body d-flex flex-column">
-                        <h5 class="card-title">{{ $a->name }}</h5>
-                        <p class="card-text fw-bold text-primary">{{ number_format($a->cost, 0, '', ' ') }} ₽</p>
-                        <div class="mt-auto d-flex gap-2">
-                            <a href="{{ route('cart', ['id' => $a->id_products]) }}" class="btn btn-outline-secondary btn-sm">
-                                Подробнее
-                            </a>
-                            <form action="{{ route('basket.add', $a->id_products) }}" method="POST" class="flex-fill">
-                                @csrf
-                                <button type="submit" class="btn btn-primary btn-sm w-100">
-                                    В корзину
-                                </button>
-                            </form>
-                        </div>
+@if($array->count() > 0)
+    <div class="movies-grid">
+        @foreach($array as $movie)
+            <a href="{{ route('cart', $movie->id) }}" class="movie-card-link">
+                <div class="movie-card">
+                    <img src="{{ asset($movie->poster ?? $movie->image) }}" alt="{{ $movie->title ?? $movie->name }}" class="movie-poster">
+                    <div class="movie-info">
+                        <h3 class="movie-title">{{ $movie->title ?? $movie->name }}</h3>
+                        @if($movie->genres && $movie->genres->count() > 0)
+                            <p style="color: #888; font-size: 0.9rem; margin-top: 0.5rem;">
+                                {{ $movie->genres->pluck('name')->join(', ') }}
+                            </p>
+                        @endif
                     </div>
                 </div>
-            </div>
+            </a>
         @endforeach
     </div>
-</div>
+@else
+    <div style="text-align: center; padding: 3rem;">
+        <p style="color: #888; font-size: 1.2rem;">Фильмы не найдены</p>
+    </div>
+@endif
 @endsection
